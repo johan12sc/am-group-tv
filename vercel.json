@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/", "destination": "/am_group_tv_web_tv_officielle.html" }]
+}

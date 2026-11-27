@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AM GROUP TV | La Web TV en Direct & Replay</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement des icônes Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Police Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0B0D12',
+                            surface: '#151922',
+                            card: '#1C222E',
+                            border: '#283040',
+                            blue: '#0066FF',
+                            blueHover: '#0052CC',
+                            amber: '#F59E0B',
+                            red: '#EF4444'
+                        }
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'equalizer-1': 'eq 0.8s ease-in-out infinite alternate',
+                        'equalizer-2': 'eq 0.6s ease-in-out infinite alternate 0.2s',
+                        'equalizer-3': 'eq 0.9s ease-in-out infinite alternate 0.4s',
+                    },
+                    keyframes: {
+                        eq: {
+                            '0%': { height: '20%' },
+                            '100%': { height: '100%' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-dark text-slate-100 font-sans antialiased selection:bg-brand-blue selection:text-white overflow-x-hidden">
+
+    <!-- ==================== NOTIFICATION TOAST (Remplace alert()) ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- ==================== HEADER / BARRE DE NAVIGATION ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-brand-dark/90 backdrop-blur-md border-b border-brand-border transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logo AM GROUP TV -->
+                <a href="#acceuil" class="flex items-center gap-3 group focus:outline-none">
+                    <div class="relative flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-brand-blue to-blue-800 shadow-lg shadow-brand-blue/30 group-hover:scale-105 transition-transform">
+                        <i class="ph-fill ph-television-simple text-white text-2xl"></i>
+                        <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-amber opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-brand-amber"></span>
+                        </span>
+                    </div>
+                    <div class="flex flex-col">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-black text-xl tracking-tight text-white">AM GROUP</span>
+                            <span class="px-1.5 py-0.5 text-xs font-extrabold bg-brand-amber text-brand-dark rounded">TV</span>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-widest text-slate-400 font-medium">Web TV & Média</span>
+                    </div>
+                </a>
+
+                <!-- Navigation Desktop (Les 5 rubriques exactes demandées) -->
+                <nav class="hidden lg:flex items-center gap-1 xl:gap-2" aria-label="Navigation principale">
+                    <a href="#acceuil" class="nav-link px-3.5 py-2 rounded-lg text-sm font-bold tracking-wide text-white bg-brand-surface border border-brand-border/60 transition-all">
+                        ACCEUIL
+                    </a>
+                    <a href="#direct" class="nav-link px-3.5 py-2 rounded-lg text-sm font-bold tracking-wide text-slate-300 hover:text-white hover:bg-brand-surface/70 transition-all">
+                        DIRECT
+                    </a>
+                    <a href="#emissions" class="nav-link px-3.5 py-2 rounded-lg text-sm font-bold tracking-wide text-slate-300 hover:text-white hover:bg-brand-surface/70 transition-all">
+                        EMISSIONS
+                    </a>
+                    <a href="#programmes" class="nav-link px-3.5 py-2 rounded-lg text-sm font-bold tracking-wide text-slate-300 hover:text-white hover:bg-brand-surface/70 transition-all">
+                        PROGRAMMES
+                    </a>
+                    <a href="#la-chaine" class="nav-link px-3.5 py-2 rounded-lg text-sm font-bold tracking-wide text-slate-300 hover:text-white hover:bg-brand-surface/70 transition-all">
+                        LA CHAINE
+                    </a>
+                </nav>
+
+                <!-- Bouton d'action "Regarder en Direct" + Menu Mobile -->
+                <div class="flex items-center gap-3">
+                    <a href="#direct" onclick="startLiveStream()" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-brand-red hover:bg-red-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-brand-red/30 transition-all hover:scale-105 active:scale-95">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+                        </span>
+                        <span>Regarder en Direct</span>
+                    </a>
+
+                    <!-- Bouton Burger Mobile -->
+                    <button id="mobile-menu-btn" type="button" class="lg:hidden p-2.5 rounded-xl bg-brand-surface border border-brand-border text-slate-200 hover:text-white focus:outline-none" aria-label="Ouvrir le menu">
+                        <i id="mobile-menu-icon" class="ph ph-list text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile Déroulant -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-brand-surface border-b border-brand-border px-4 pt-2 pb-6 space-y-2 shadow-2xl">
+            <a href="#acceuil" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-bold text-white bg-brand-card">ACCEUIL</a>
+            <a href="#direct" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-bold text-slate-300 hover:bg-brand-card hover:text-white">DIRECT</a>
+            <a href="#emissions" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-bold text-slate-300 hover:bg-brand-card hover:text-white">EMISSIONS</a>
+            <a href="#programmes" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-bold text-slate-300 hover:bg-brand-card hover:text-white">PROGRAMMES</a>
+            <a href="#la-chaine" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-bold text-slate-300 hover:bg-brand-card hover:text-white">LA CHAINE</a>
+        </div>
+    </header>
+
+    <!-- ==================== 1. SECTION ACCEUIL (HERO) ==================== -->
+    <section id="acceuil" class="relative pt-28 pb-16 lg:pt-36 lg:pb-24 overflow-hidden">
+        <!-- Arrière-plan décoratif immersif -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&w=1920&q=80" 
+                 onerror="this.src='https://placehold.co/1920x1080/0B0D12/1C222E?text=AM+GROUP+TV+STUDIO'"
+                 alt="Plateau TV AM GROUP" 
+                 class="w-full h-full object-cover opacity-25 scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/85 to-brand-dark/60"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-brand-dark via-brand-dark/80 to-transparent"></div>
+            <!-- Halo lumineux -->
+            <div class="absolute -top-24 -left-24 w-96 h-96 bg-brand-blue/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-10 right-10 w-80 h-80 bg-brand-amber/10 rounded-full blur-3xl pointer-events-none"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                
+                <!-- Colonne Gauche : Titre et CTA -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-brand-surface/90 border border-brand-border backdrop-blur-sm">
+                        <span class="flex h-2 w-2 rounded-full bg-brand-amber animate-ping"></span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-brand-amber">Diffusion HD 24h/24 • 7j/7</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12]">
+                        AM GROUP TV : <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-blue via-blue-400 to-brand-amber">L'information, la culture et le divertissement</span> en continu
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+                        Plongez au cœur de l'actualité économique, culturelle et citoyenne. Suivez nos éditions spéciales, nos grands débats et nos magazines exclusifs en direct ou en replay sur tous vos écrans.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <a href="#direct" onclick="startLiveStream()" class="inline-flex items-center justify-center gap-3 px-7 py-4 rounded-xl bg-brand-blue hover:bg-brand-blueHover text-white font-bold text-base shadow-xl shadow-brand-blue/30 transition-all hover:-translate-y-0.5">
+                            <i class="ph-fill ph-play-circle text-2xl"></i>
+                            <span>Lancer le Direct</span>
+                        </a>
+                        <a href="#programmes" class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-brand-surface hover:bg-brand-card border border-brand-border text-white font-semibold text-base transition-all">
+                            <i class="ph ph-calendar-blank text-xl text-brand-amber"></i>
+                            <span>Grille des programmes</span>
+                        </a>
+                    </div>
+
+                    <!-- Indicateurs rapides -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-brand-border/60 max-w-lg">
+                        <div>
+                            <p class="text-2xl font-extrabold text-white">1080p<span class="text-brand-blue text-sm ml-1">4K</span></p>
+                            <p class="text-xs text-slate-400">Qualité Broadcast</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-extrabold text-white">+35</p>
+                            <p class="text-xs text-slate-400">Émissions originales</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-extrabold text-white">24/7</p>
+                            <p class="text-xs text-slate-400">Flux continu mondial</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonne Droite : Aperçu de l'émission en cours -->
+                <div class="lg:col-span-5">
+                    <div class="bg-brand-surface/90 backdrop-blur-md border border-brand-border rounded-2xl p-5 shadow-2xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-md bg-brand-red text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                                    À l'antenne
+                                </span>
+                                <span class="text-xs font-medium text-slate-400">18h00 - 19h30</span>
+                            </div>
+                            <span class="text-xs font-semibold text-brand-amber flex items-center gap-1">
+                                <i class="ph-fill ph-users"></i> 4 820 spectateurs
+                            </span>
+                        </div>
+
+                        <!-- Vignette vidéo aperçu -->
+                        <div class="relative rounded-xl overflow-hidden aspect-video mb-4 group cursor-pointer" onclick="document.getElementById('direct').scrollIntoView({behavior:'smooth'}); startLiveStream();">
+                            <img src="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=800&q=80" 
+                                 onerror="this.src='https://placehold.co/800x450/1C222E/FFFFFF?text=LE+GRAND+DEBAT+EN+DIRECT'"
+                                 alt="Le Grand Débat en direct" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="w-14 h-14 rounded-full bg-brand-blue/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                                    <i class="ph-fill ph-play text-2xl ml-0.5"></i>
+                                </div>
+                            </div>
+                            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                                <span class="text-xs font-bold text-white bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-lg">Plateau Principal • Studio A</span>
+                                <!-- Mini égaliseur animé -->
+                                <div class="flex items-end gap-0.5 h-4 px-2 py-1 bg-black/60 rounded-lg">
+                                    <span class="w-1 bg-brand-amber rounded-full animate-equalizer-1"></span>
+                                    <span class="w-1 bg-brand-amber rounded-full animate-equalizer-2"></span>
+                                    <span class="w-1 bg-brand-amber rounded-full animate-equalizer-3"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-white mb-1">Le Grand Débat : Enjeux Économiques 2026</h3>
+                        <p class="text-sm text-slate-400 mb-4 line-clamp-2">
+                            Présenté par <span class="text-slate-200 font-medium">Marc-Antoine Kouassi</span> avec nos experts en plateau pour décrypter les mutations numériques et industrielles.
+                        </p>
+
+                        <!-- Prochaine émission -->
+                        <div class="pt-3 border-t border-brand-border flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2 text-slate-400">
+                                <i class="ph ph-clock text-brand-blue text-base"></i>
+                                <span>À suivre à 19h30 : <strong class="text-slate-200">Le Journal du Soir</strong></span>
+                            </div>
+                            <a href="#programmes" class="text-brand-blue hover:underline font-semibold">Voir tout</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. SECTION DIRECT (LECTEUR LIVE + CHAT) ==================== -->
+    <section id="direct" class="py-16 lg:py-24 bg-brand-surface border-y border-brand-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- En-tête de section -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <div class="flex items-center gap-2 text-brand-red font-bold text-xs uppercase tracking-widest mb-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-brand-red animate-ping"></span>
+                        <span>Flux Vidéo Temps Réel</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white">AM GROUP TV en Direct</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-card border border-brand-border text-sm">
+                        <i class="ph-fill ph-eye text-brand-amber"></i>
+                        <span id="live-viewer-count" class="font-bold text-white">4 842</span>
+                        <span class="text-slate-400 text-xs">en ligne</span>
+                    </div>
+                    <button onclick="shareStream()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-card hover:bg-brand-border border border-brand-border text-sm font-semibold text-white transition-colors">
+                        <i class="ph ph-share-network text-lg text-brand-blue"></i>
+                        <span>Partager le direct</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grille Lecteur 16:9 + Chat en direct -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Lecteur Vidéo Simulé (8 colonnes sur desktop) -->
+                <div class="lg:col-span-8 flex flex-col">
+                    <div id="video-player-container" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-brand-border shadow-2xl group select-none">
+                        
+                        <!-- Canvas / Simulation visuelle de diffusion TV -->
+                        <canvas id="broadcast-canvas" class="w-full h-full block"></canvas>
+
+                        <!-- Overlay Haut (Badge EN DIRECT + Logo Incrusté) -->
+                        <div class="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
+                            <div class="flex items-center gap-2.5">
+                                <span id="player-live-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-brand-red text-white font-extrabold text-xs tracking-wider shadow-lg">
+                                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                                    EN DIRECT
+                                </span>
+                                <span id="player-quality-badge" class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-slate-200 font-bold text-xs border border-white/10">
+                                    1080p HD
+                                </span>
+                            </div>
+
+                            <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-md border border-white/10">
+                                <span class="font-black text-xs text-white">AM GROUP</span>
+                                <span class="px-1 py-0.2 bg-brand-amber text-brand-dark font-black text-[10px] rounded">TV</span>
+                            </div>
+                        </div>
+
+                        <!-- Bandeau d'information "Breaking News / Synthé TV" -->
+                        <div class="absolute bottom-16 left-4 right-4 sm:left-6 sm:right-6 pointer-events-none transition-opacity duration-300" id="tv-lower-third">
+                            <div class="bg-brand-dark/90 backdrop-blur-md border-l-4 border-brand-blue rounded-r-xl p-3 shadow-xl max-w-xl">
+                                <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-brand-amber mb-0.5">
+                                    <span>ÉDITION SPÉCIALE</span>
+                                    <span>•</span>
+                                    <span id="live-clock">18:15 GMT</span>
+                                </div>
+                                <p class="text-sm sm:text-base font-bold text-white truncate">Le Grand Débat : L'innovation digitale au service de la croissance</p>
+                            </div>
+                        </div>
+
+                        <!-- Bouton Play Central (visible si en pause) -->
+                        <div id="center-play-overlay" onclick="togglePlayPause()" class="hidden absolute inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center cursor-pointer">
+                            <div class="w-20 h-20 rounded-full bg-brand-blue text-white flex items-center justify-center shadow-2xl hover:scale-110 transition-transform">
+                                <i class="ph-fill ph-play text-4xl ml-1"></i>
+                            </div>
+                        </div>
+
+                        <!-- Barre de contrôles du lecteur -->
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/95 via-black/80 to-transparent px-4 py-3 flex items-center justify-between gap-3">
+                            
+                            <!-- Contrôles Gauche : Play/Pause + Volume -->
+                            <div class="flex items-center gap-3 sm:gap-4">
+                                <button id="btn-play-pause" onclick="togglePlayPause()" class="text-white hover:text-brand-blue transition-colors p-1 focus:outline-none" title="Lecture / Pause">
+                                    <i id="icon-play-pause" class="ph-fill ph-pause text-2xl"></i>
+                                </button>
+
+                                <div class="flex items-center gap-2">
+                                    <button id="btn-mute" onclick="toggleMute()" class="text-white hover:text-brand-amber transition-colors p-1 focus:outline-none" title="Couper / Activer le son">
+                                        <i id="icon-volume" class="ph-fill ph-speaker-high text-xl"></i>
+                                    </button>
+                                    <input id="volume-slider" type="range" min="0" max="100" value="80" oninput="changeVolume(this.value)" class="hidden sm:block w-20 accent-brand-blue cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                                </div>
+
+                                <div class="hidden md:flex items-center gap-2 text-xs text-slate-300 font-medium">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                    <span>Signal optimal</span>
+                                </div>
+                            </div>
+
+                            <!-- Contrôles Droite : Sélecteur Qualité + Plein écran -->
+                            <div class="flex items-center gap-3">
+                                <div class="relative">
+                                    <select id="quality-selector" onchange="changeQuality(this.value)" aria-label="Qualité vidéo" class="bg-brand-surface/90 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg border border-brand-border focus:outline-none focus:border-brand-blue cursor-pointer">
+                                        <option value="4K Ultra HD">4K UHD</option>
+                                        <option value="1080p HD" selected>1080p HD</option>
+                                        <option value="720p HD">720p</option>
+                                        <option value="480p Auto">480p (Éco)</option>
+                                    </select>
+                                </div>
+
+                                <button onclick="toggleFullscreen()" class="text-white hover:text-brand-blue transition-colors p-1.5 rounded-lg hover:bg-white/10 focus:outline-none" title="Plein écran">
+                                    <i class="ph ph-corners-out text-xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barre d'infos sous le lecteur -->
+                    <div class="mt-4 bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Le Grand Débat — Édition Spéciale</h3>
+                            <p class="text-sm text-slate-400 mt-0.5">Animation : Marc-Antoine Kouassi • Invités : Dr. Aminata Touré, Jean-Luc Bamba, Sarah Mensah</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="showToast('Vous êtes abonné aux alertes de cette émission !', 'success')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-blueHover text-white text-xs font-bold transition-colors">
+                                <i class="ph-fill ph-bell-ringing text-base"></i>
+                                <span>Suivre l'émission</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat en Direct Interactif (4 colonnes sur desktop) -->
+                <div class="lg:col-span-4 flex flex-col bg-brand-card border border-brand-border rounded-2xl overflow-hidden h-[480px] lg:h-auto">
+                    <!-- En-tête du Chat -->
+                    <div class="px-4 py-3.5 bg-brand-dark/60 border-b border-brand-border flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="ph-fill ph-chats-circle text-brand-blue text-xl"></i>
+                            <h3 class="font-bold text-sm text-white uppercase tracking-wide">Chat en Direct</h3>
+                        </div>
+                        <span class="text-xs font-medium text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Modéré
+                        </span>
+                    </div>
+
+                    <!-- Zone des messages -->
+                    <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3.5 text-sm">
+                        <div class="bg-brand-surface/80 border border-brand-border/60 rounded-xl p-2.5 text-xs text-slate-300">
+                            <span class="font-bold text-brand-amber">AM GROUP TV :</span> Bienvenue sur le direct ! Réagissez en temps réel avec nos chroniqueurs.
+                        </div>
+                        <!-- Messages pré-remplis -->
+                        <div class="flex items-start gap-2.5">
+                            <div class="w-7 h-7 rounded-full bg-blue-600/30 border border-blue-500/40 text-blue-300 font-bold text-xs flex items-center justify-center shrink-0">AK</div>
+                            <div>
+                                <div class="flex items-baseline gap-2">
+                                    <span class="font-bold text-xs text-slate-200">Awa Koné</span>
+                                    <span class="text-[10px] text-slate-500">18:12</span>
+                                </div>
+                                <p class="text-slate-300 text-xs mt-0.5">Très belle analyse de Dr. Aminata Touré sur le financement des PME !</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-2.5">
+                            <div class="w-7 h-7 rounded-full bg-amber-600/30 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">DM</div>
+                            <div>
+                                <div class="flex items-baseline gap-2">
+                                    <span class="font-bold text-xs text-slate-200">David M.</span>
+                                    <span class="text-[10px] text-slate-500">18:13</span>
+                                </div>
+                                <p class="text-slate-300 text-xs mt-0.5">Qualité d'image impeccable en 1080p depuis Abidjan 👏</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-2.5">
+                            <div class="w-7 h-7 rounded-full bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">FS</div>
+                            <div>
+                                <div class="flex items-baseline gap-2">
+                                    <span class="font-bold text-xs text-slate-200">Fatou Sow</span>
+                                    <span class="text-[10px] text-slate-500">18:14</span>
+                                </div>
+                                <p class="text-slate-300 text-xs mt-0.5">Question pour le plateau : quelles mesures pour les jeunes entrepreneurs tech ?</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulaire d'envoi de message -->
+                    <form id="chat-form" onsubmit="sendChatMessage(event)" class="p-3 bg-brand-dark/60 border-t border-brand-border">
+                        <div class="flex items-center gap-2">
+                            <input id="chat-input" type="text" maxlength="180" placeholder="Écrire un message en direct..." class="flex-1 bg-brand-surface text-white text-xs sm:text-sm rounded-xl px-3.5 py-2.5 border border-brand-border focus:outline-none focus:border-brand-blue placeholder-slate-500" required>
+                            <button type="submit" class="p-2.5 rounded-xl bg-brand-blue hover:bg-brand-blueHover text-white transition-colors shrink-0" title="Envoyer">
+                                <i class="ph-fill ph-paper-plane-right text-lg"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. SECTION EMISSIONS (REPLAY & CATALOGUE) ==================== -->
+    <section id="emissions" class="py-16 lg:py-24 bg-brand-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- En-tête + Filtres par catégorie -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-brand-amber">Catalogue & Replays</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Nos Émissions Phares</h2>
+                    <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">Retrouvez l'intégralité de nos magazines, débats, reportages et divertissements disponibles à la demande.</p>
+                </div>
+
+                <!-- Boutons de filtre -->
+                <div class="flex flex-wrap items-center gap-2" id="emission-filters">
+                    <button onclick="filterEmissions('all', this)" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-blue text-white transition-all">
+                        Toutes
+                    </button>
+                    <button onclick="filterEmissions('Actualités', this)" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-surface text-slate-300 hover:text-white border border-brand-border transition-all">
+                        Actualités
+                    </button>
+                    <button onclick="filterEmissions('Économie', this)" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-surface text-slate-300 hover:text-white border border-brand-border transition-all">
+                        Économie
+                    </button>
+                    <button onclick="filterEmissions('Culture', this)" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-surface text-slate-300 hover:text-white border border-brand-border transition-all">
+                        Culture
+                    </button>
+                    <button onclick="filterEmissions('Sport', this)" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-surface text-slate-300 hover:text-white border border-brand-border transition-all">
+                        Sport
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grille des émissions (Générée dynamiquement via JS pour un filtrage fluide) -->
+            <div id="emissions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Injecté par JavaScript -->
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ==================== 4. SECTION PROGRAMMES (GRILLE INTERACTIVE) ==================== -->
+    <section id="programmes" class="py-16 lg:py-24 bg-brand-surface border-y border-brand-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-brand-blue">Guide TV Hebdomadaire</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Grille des Programmes</h2>
+                </div>
+                <p class="text-sm text-slate-400">Fuseau horaire : <strong class="text-slate-200">GMT / UTC+0</strong></p>
+            </div>
+
+            <!-- Onglets des jours de la semaine -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar" id="day-tabs">
+                <!-- Onglets injectés par JS (Lundi à Dimanche) -->
+            </div>
+
+            <!-- Liste des programmes du jour sélectionné -->
+            <div id="schedule-list" class="space-y-3">
+                <!-- Créneaux horaires injectés par JS -->
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ==================== 5. SECTION LA CHAINE (INSTITUTIONNEL & ÉQUIPE) ==================== -->
+    <section id="la-chaine" class="py-16 lg:py-24 bg-brand-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Présentation institutionnelle -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-16">
+                <div class="lg:col-span-6 space-y-5">
+                    <span class="inline-block px-3 py-1 rounded-lg bg-brand-blue/15 text-brand-blue font-bold text-xs uppercase tracking-widest">
+                        À propos d'AM GROUP TV
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white leading-tight">
+                        Une télévision nouvelle génération, proche de ses téléspectateurs
+                    </h2>
+                    <p class="text-slate-300 leading-relaxed">
+                        Chaîne phare du groupe audiovisuel <strong>AM GROUP</strong>, notre Web TV a pour mission d'offrir une information rigoureuse, des analyses économiques pertinentes et une vitrine vibrante pour les talents culturels et sportifs.
+                    </p>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Dotée de studios numériques de dernière génération et d'un réseau de correspondants permanents, AM GROUP TV diffuse ses programmes 24h/24 en haute définition sur le web, les applications mobiles et les bouquets partenaires.
+                    </p>
+
+                    <!-- Valeurs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+                        <div class="p-4 rounded-xl bg-brand-surface border border-brand-border">
+                            <i class="ph-fill ph-shield-check text-2xl text-brand-blue mb-2"></i>
+                            <h4 class="font-bold text-white text-sm">Crédibilité</h4>
+                            <p class="text-xs text-slate-400 mt-1">Une rédaction indépendante et vérifiée.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-brand-surface border border-brand-border">
+                            <i class="ph-fill ph-sparkle text-2xl text-brand-amber mb-2"></i>
+                            <h4 class="font-bold text-white text-sm">Innovation</h4>
+                            <p class="text-xs text-slate-400 mt-1">Production 4K et interactivité en direct.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-brand-surface border border-brand-border">
+                            <i class="ph-fill ph-globe-hemisphere-west text-2xl text-emerald-400 mb-2"></i>
+                            <h4 class="font-bold text-white text-sm">Proximité</h4>
+                            <p class="text-xs text-slate-400 mt-1">À l'écoute des citoyens et des territoires.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chiffres clés & Infos Diffusion -->
+                <div class="lg:col-span-6">
+                    <div class="bg-gradient-to-br from-brand-surface to-brand-card border border-brand-border rounded-2xl p-6 sm:p-8 shadow-2xl">
+                        <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                            <i class="ph-fill ph-broadcast text-brand-amber"></i>
+                            <span>AM GROUP TV en chiffres & réception</span>
+                        </h3>
+
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="p-4 rounded-xl bg-brand-dark/70 border border-brand-border/80">
+                                <span class="text-3xl font-black text-brand-blue">24/7</span>
+                                <p class="text-xs text-slate-300 font-medium mt-1">Diffusion continue sans interruption</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-brand-dark/70 border border-brand-border/80">
+                                <span class="text-3xl font-black text-brand-amber">1,8M+</span>
+                                <p class="text-xs text-slate-300 font-medium mt-1">Téléspectateurs mensuels connectés</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-brand-dark/70 border border-brand-border/80">
+                                <span class="text-3xl font-black text-white">45</span>
+                                <p class="text-xs text-slate-300 font-medium mt-1">Journalistes & techniciens</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-brand-dark/70 border border-brand-border/80">
+                                <span class="text-3xl font-black text-emerald-400">12</span>
+                                <p class="text-xs text-slate-300 font-medium mt-1">Bureaux & correspondants</p>
+                            </div>
+                        </div>
+
+                        <!-- Paramètres de réception / Fréquences -->
+                        <div class="p-4 rounded-xl bg-brand-dark border border-brand-border space-y-2 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-400">Flux Web & Mobile :</span>
+                                <span class="font-bold text-white">tv.amgroup-media.com (HLS / 4K)</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-400">Bouquet Fibre / IPTV :</span>
+                                <span class="font-bold text-brand-amber">Canal 114</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-400">Contact Rédaction :</span>
+                                <span class="font-bold text-slate-200">redaction@amgroup-tv.com</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Galerie de l'équipe de présentateurs -->
+            <div>
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <span class="text-xs font-bold uppercase tracking-widest text-brand-amber">Les Visages de la Chaîne</span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-white mt-1">Notre Équipe de Présentateurs</h3>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Présentateur 1 -->
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl overflow-hidden group hover:border-brand-blue/60 transition-all">
+                        <div class="aspect-[4/3] overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/600x450/1C222E/FFFFFF?text=Marc-Antoine+K.'"
+                                 alt="Marc-Antoine Kouassi" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-brand-surface via-transparent to-transparent"></div>
+                        </div>
+                        <div class="p-5 -mt-6 relative">
+                            <span class="px-2.5 py-0.5 rounded bg-brand-blue text-white text-[11px] font-bold">Le Grand Débat</span>
+                            <h4 class="text-lg font-bold text-white mt-2">Marc-Antoine Kouassi</h4>
+                            <p class="text-xs text-slate-400 mt-1">Rédacteur en chef & Présentateur politique</p>
+                        </div>
+                    </div>
+
+                    <!-- Présentateur 2 -->
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl overflow-hidden group hover:border-brand-blue/60 transition-all">
+                        <div class="aspect-[4/3] overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/600x450/1C222E/FFFFFF?text=Claire+Diallo'"
+                                 alt="Claire Diallo" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-brand-surface via-transparent to-transparent"></div>
+                        </div>
+                        <div class="p-5 -mt-6 relative">
+                            <span class="px-2.5 py-0.5 rounded bg-brand-amber text-brand-dark text-[11px] font-bold">Éco & Business</span>
+                            <h4 class="text-lg font-bold text-white mt-2">Claire Diallo</h4>
+                            <p class="text-xs text-slate-400 mt-1">Spécialiste finance, marchés & innovation</p>
+                        </div>
+                    </div>
+
+                    <!-- Présentateur 3 -->
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl overflow-hidden group hover:border-brand-blue/60 transition-all">
+                        <div class="aspect-[4/3] overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/600x450/1C222E/FFFFFF?text=Nadia+Bensaid'"
+                                 alt="Nadia Bensaid" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-brand-surface via-transparent to-transparent"></div>
+                        </div>
+                        <div class="p-5 -mt-6 relative">
+                            <span class="px-2.5 py-0.5 rounded bg-purple-600 text-white text-[11px] font-bold">Culture & Talents</span>
+                            <h4 class="text-lg font-bold text-white mt-2">Nadia Bensaid</h4>
+                            <p class="text-xs text-slate-400 mt-1">Chroniqueuse arts, cinéma & musiques actuelles</p>
+                        </div>
+                    </div>
+
+                    <!-- Présentateur 4 -->
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl overflow-hidden group hover:border-brand-blue/60 transition-all">
+                        <div class="aspect-[4/3] overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/600x450/1C222E/FFFFFF?text=Yannick+Traore'"
+                                 alt="Yannick Traoré" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-brand-surface via-transparent to-transparent"></div>
+                        </div>
+                        <div class="p-5 -mt-6 relative">
+                            <span class="px-2.5 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-bold">AM Sport Club</span>
+                            <h4 class="text-lg font-bold text-white mt-2">Yannick Traoré</h4>
+                            <p class="text-xs text-slate-400 mt-1">Journaliste sportif & présentateur du multiplex</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER COMPLET ==================== -->
+    <footer class="bg-[#07090C] border-t border-brand-border pt-16 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-brand-border">
+                
+                <!-- Colonne Marque (4 cols) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-brand-blue text-white">
+                            <i class="ph-fill ph-television-simple text-xl"></i>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-black text-xl text-white">AM GROUP</span>
+                            <span class="px-1.5 py-0.5 text-xs font-extrabold bg-brand-amber text-brand-dark rounded">TV</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        La Web TV officielle d'AM GROUP. Suivez l'actualité, les débats, l'économie et la culture en direct et en replay partout dans le monde.
+                    </p>
+                    <!-- Réseaux sociaux -->
+                    <div class="flex items-center gap-3 pt-2">
+                        <a href="#la-chaine" onclick="showToast('Ouverture de la page YouTube AM GROUP TV', 'info')" aria-label="YouTube" class="w-10 h-10 rounded-xl bg-brand-surface hover:bg-brand-red border border-brand-border flex items-center justify-center text-slate-300 hover:text-white transition-all">
+                            <i class="ph-fill ph-youtube-logo text-xl"></i>
+                        </a>
+                        <a href="#la-chaine" onclick="showToast('Ouverture du compte X / Twitter AM GROUP TV', 'info')" aria-label="X Twitter" class="w-10 h-10 rounded-xl bg-brand-surface hover:bg-brand-blue border border-brand-border flex items-center justify-center text-slate-300 hover:text-white transition-all">
+                            <i class="ph-fill ph-x-logo text-xl"></i>
+                        </a>
+                        <a href="#la-chaine" onclick="showToast('Ouverture de la page Facebook AM GROUP TV', 'info')" aria-label="Facebook" class="w-10 h-10 rounded-xl bg-brand-surface hover:bg-blue-600 border border-brand-border flex items-center justify-center text-slate-300 hover:text-white transition-all">
+                            <i class="ph-fill ph-facebook-logo text-xl"></i>
+                        </a>
+                        <a href="#la-chaine" onclick="showToast('Ouverture du compte Instagram AM GROUP TV', 'info')" aria-label="Instagram" class="w-10 h-10 rounded-xl bg-brand-surface hover:bg-pink-600 border border-brand-border flex items-center justify-center text-slate-300 hover:text-white transition-all">
+                            <i class="ph-fill ph-instagram-logo text-xl"></i>
+                        </a>
+                        <a href="#la-chaine" onclick="showToast('Ouverture de la page LinkedIn AM GROUP', 'info')" aria-label="LinkedIn" class="w-10 h-10 rounded-xl bg-brand-surface hover:bg-sky-600 border border-brand-border flex items-center justify-center text-slate-300 hover:text-white transition-all">
+                            <i class="ph-fill ph-linkedin-logo text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Colonne Navigation Rapide (2 cols) -->
+                <div class="lg:col-span-2 space-y-3">
+                    <h4 class="font-bold text-white text-sm uppercase tracking-wider">Rubriques</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="#acceuil" class="hover:text-brand-blue transition-colors">ACCEUIL</a></li>
+                        <li><a href="#direct" class="hover:text-brand-blue transition-colors">DIRECT</a></li>
+                        <li><a href="#emissions" class="hover:text-brand-blue transition-colors">EMISSIONS</a></li>
+                        <li><a href="#programmes" class="hover:text-brand-blue transition-colors">PROGRAMMES</a></li>
+                        <li><a href="#la-chaine" class="hover:text-brand-blue transition-colors">LA CHAINE</a></li>
+                    </ul>
+                </div>
+
+                <!-- Colonne Légal & Corporate (2 cols) -->
+                <div class="lg:col-span-2 space-y-3">
+                    <h4 class="font-bold text-white text-sm uppercase tracking-wider">AM GROUP</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="#la-chaine" class="hover:text-white transition-colors">Espace Presse</a></li>
+                        <li><a href="#la-chaine" class="hover:text-white transition-colors">Régie Publicitaire</a></li>
+                        <li><a href="#la-chaine" class="hover:text-white transition-colors">Mentions Légales</a></li>
+                        <li><a href="#la-chaine" class="hover:text-white transition-colors">Politique de Confidentialité</a></li>
+                        <li><a href="#la-chaine" class="hover:text-white transition-colors">Nous contacter</a></li>
+                    </ul>
+                </div>
+
+                <!-- Colonne Newsletter (4 cols) -->
+                <div class="lg:col-span-4 space-y-3">
+                    <h4 class="font-bold text-white text-sm uppercase tracking-wider">Alerte Programmes & Newsletter</h4>
+                    <p class="text-sm text-slate-400">Recevez chaque matin les temps forts de l'antenne et les liens de replay exclusifs d'AM GROUP TV.</p>
+                    <form onsubmit="subscribeNewsletter(event)" class="flex flex-col sm:flex-row gap-2 pt-1">
+                        <input id="newsletter-email" type="email" required placeholder="Votre adresse email..." class="flex-1 bg-brand-surface text-white text-sm rounded-xl px-4 py-3 border border-brand-border focus:outline-none focus:border-brand-blue placeholder-slate-500">
+                        <button type="submit" class="px-5 py-3 rounded-xl bg-brand-blue hover:bg-brand-blueHover text-white font-bold text-sm transition-colors shrink-0">
+                            S'inscrire
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- Copyright -->
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>© 2026 AM GROUP TV — Tous droits réservés. Une filiale médias d'AM GROUP.</p>
+                <p>Diffusion numérique haute définition • Propulsé par AM Broadcast Engine</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALE APERÇU REPLAY (ÉMISSIONS) ==================== -->
+    <div id="replay-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeReplayModal(event)">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-brand-border">
+                <div class="flex items-center gap-2">
+                    <span id="modal-category" class="px-2.5 py-0.5 rounded bg-brand-blue text-white text-xs font-bold">Catégorie</span>
+                    <span id="modal-duration" class="text-xs text-slate-400 font-medium">45 min</span>
+                </div>
+                <button onclick="closeReplayModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-brand-card transition-colors">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Lecteur Replay Simulé -->
+            <div class="relative aspect-video bg-black flex items-center justify-center overflow-hidden">
+                <img id="modal-image" src="" alt="Aperçu Replay" class="w-full h-full object-cover opacity-50">
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-surface via-transparent to-black/40"></div>
+                <div class="relative z-10 text-center p-6">
+                    <button onclick="showToast('Lecture du replay en HD lancée !', 'success')" class="w-16 h-16 rounded-full bg-brand-amber text-brand-dark flex items-center justify-center mx-auto shadow-xl hover:scale-110 transition-transform mb-3">
+                        <i class="ph-fill ph-play text-3xl ml-1"></i>
+                    </button>
+                    <p class="text-xs font-bold uppercase tracking-wider text-white bg-black/60 px-3 py-1 rounded-full inline-block">Cliquez pour lancer le replay complet</p>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-3">
+                <h3 id="modal-title" class="text-xl sm:text-2xl font-black text-white">Titre de l'émission</h3>
+                <p id="modal-host" class="text-xs font-semibold text-brand-amber">Présenté par...</p>
+                <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed">Description détaillée de l'émission...</p>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button onclick="closeReplayModal()" class="px-4 py-2 rounded-xl bg-brand-card hover:bg-brand-border text-sm font-semibold text-slate-200 transition-colors">Fermer</button>
+                    <button onclick="showToast('Ajouté à votre liste de lecture !', 'success'); closeReplayModal();" class="px-5 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueHover text-white text-sm font-bold transition-colors">
+                        + Ma Liste
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPTS JAVASCRIPT ==================== -->
+    <script>
+        /* ==========================================================================
+           1. DONNÉES DES ÉMISSIONS & DES PROGRAMMES
+           ========================================================================== */
+        const emissionsData = [
+            {
+                id: 1,
+                title: "Le Grand Débat",
+                category: "Actualités",
+                duration: "90 min",
+                host: "Marc-Antoine Kouassi",
+                date: "Hier • 18h00",
+                image: "https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=800&q=80",
+                desc: "Chaque soir, quatre éditorialistes et invités de premier plan confrontent leurs points de vue sans filtre sur les grands dossiers politiques et sociétaux."
+            },
+            {
+                id: 2,
+                title: "Éco & Business Afrique",
+                category: "Économie",
+                duration: "52 min",
+                host: "Claire Diallo",
+                date: "Mardi • 20h30",
+                image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80",
+                desc: "Décryptage des marchés financiers, portraits d'entrepreneurs à succès et analyse des grands projets d'infrastructures et de transition énergétique."
+            },
+            {
+                id: 3,
+                title: "Culture & Talents",
+                category: "Culture",
+                duration: "45 min",
+                host: "Nadia Bensaid",
+                date: "Samedi • 21h00",
+                image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80",
+                desc: "Plongée au cœur de la création contemporaine : musique live en plateau, cinéma, littérature, mode et arts numériques."
+            },
+            {
+                id: 4,
+                title: "L'Invité de la Rédaction",
+                category: "Actualités",
+                duration: "30 min",
+                host: "Marc-Antoine Kouassi",
+                date: "Aujourd'hui • 12h30",
+                image: "https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&w=800&q=80",
+                desc: "Un entretien exclusif en tête-à-tête avec une personnalité qui fait l'actualité nationale ou internationale."
+            },
+            {
+                id: 5,
+                title: "AM Sport Club",
+                category: "Sport",
+                duration: "60 min",
+                host: "Yannick Traoré",
+                date: "Dimanche • 20h00",
+                image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80",
+                desc: "Tous les résumés des championnats, analyses tactiques en palette graphique et duplex avec nos envoyés spéciaux dans les stades."
+            },
+            {
+                id: 6,
+                title: "Tech & Futur",
+                category: "Économie",
+                duration: "40 min",
+                host: "Claire Diallo",
+                date: "Jeudi • 19h45",
+                image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80",
+                desc: "Intelligence artificielle, fintech, cybersécurité et startups : le magazine qui explore les technologies qui transforment notre quotidien."
+            }
+        ];
+
+        const weeklyPrograms = {
+            "Lundi": [
+                { time: "07:00", title: "La Matinale AM", host: "Équipe Info", category: "Actualités", status: "Diffusé" },
+                { time: "12:30", title: "L'Invité de la Rédaction", host: "Marc-Antoine Kouassi", category: "Actualités", status: "Diffusé" },
+                { time: "18:00", title: "Le Grand Débat", host: "Marc-Antoine Kouassi", category: "Actualités", status: "En cours" },
+                { time: "19:30", title: "Le Journal du Soir", host: "Rédaction AM", category: "Actualités", status: "À venir" },
+                { time: "21:00", title: "Documentaire : Les Bâtisseurs", host: "Production AM", category: "Culture", status: "À venir" }
+            ],
+            "Mardi": [
+                { time: "07:00", title: "La Matinale AM", host: "Équipe Info", category: "Actualités", status: "À venir" },
+                { time: "14:00", title: "Femmes & Leadership", host: "Nadia Bensaid", category: "Société", status: "À venir" },
+                { time: "18:00", title: "Le Grand Débat", host: "Marc-Antoine Kouassi", category: "Actualités", status: "À venir" },
+                { time: "20:30", title: "Éco & Business Afrique", host: "Claire Diallo", category: "Économie", status: "À venir" }
+            ],
+            "Mercredi": [
+                { time: "07:00", title: "La Matinale AM", host: "Équipe Info", category: "Actualités", status: "À venir" },
+                { time: "16:30", title: "Campus & Jeunesse", host: "Yannick Traoré", category: "Culture", status: "À venir" },
+                { time: "18:00", title: "Le Grand Débat", host: "Marc-Antoine Kouassi", category: "Actualités", status: "À venir" },
+                { time: "21:00", title: "Cinéma & Création", host: "Nadia Bensaid", category: "Culture", status: "À venir" }
+            ],
+            "Jeudi": [
+                { time: "07:00", title: "La Matinale AM", host: "Équipe Info", category: "Actualités", status: "À venir" },
+                { time: "18:00", title: "Le Grand Débat", host: "Marc-Antoine Kouassi", category: "Actualités", status: "À venir" },
+                { time: "19:45", title: "Tech & Futur", host: "Claire Diallo", category: "Économie", status: "À venir" },
+                { time: "21:15", title: "Enquêtes & Reportages", host: "Rédaction AM", category: "Actualités", status: "À venir" }
+            ],
+            "Vendredi": [
+                { time: "07:00", title: "La Matinale AM", host: "Équipe Info", category: "Actualités", status: "En cours" },
+                { time: "12:30", title: "L'Invité de la Rédaction", host: "Marc-Antoine Kouassi", category: "Actualités", status: "À venir" },
+                { time: "18:00", title: "Le Grand Débat — Spéciale Semaine", host: "Marc-Antoine Kouassi", category: "Actualités", status: "À venir" },
+                { time: "21:00", title: "AM Live Music Session", host: "Nadia Bensaid", category: "Culture", status: "À venir" }
+            ],
+            "Samedi": [
+                { time: "09:00", title: "Le Réveil Week-end", host: "Équipe Week-end", category: "Magazine", status: "À venir" },
+                { time: "15:00", title: "Multiplex Sport en Direct", host: "Yannick Traoré", category: "Sport", status: "À venir" },
+                { time: "21:00", title: "Culture & Talents", host: "Nadia Bensaid", category: "Culture", status: "À venir" }
+            ],
+            "Dimanche": [
+                { time: "10:00", title: "Rétrospective de la Semaine", host: "Rédaction AM", category: "Actualités", status: "À venir" },
+                { time: "17:00", title: "Grands Formats", host: "Claire Diallo", category: "Économie", status: "À venir" },
+                { time: "20:00", title: "AM Sport Club", host: "Yannick Traoré", category: "Sport", status: "À venir" }
+            ]
+        };
+
+        let selectedDay = "Vendredi";
+        const remindersSet = new Set();
+
+        /* ==========================================================================
+           2. SYSTÈME DE NOTIFICATIONS TOAST (SANS ALERT)
+           ========================================================================== */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let iconClass = 'ph-info text-brand-blue';
+            let borderClass = 'border-brand-blue/50';
+            if (type === 'success') {
+                iconClass = 'ph-check-circle text-emerald-400';
+                borderClass = 'border-emerald-500/50';
+            } else if (type === 'amber') {
+                iconClass = 'ph-bell-ringing text-brand-amber';
+                borderClass = 'border-brand-amber/50';
+            }
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl bg-brand-card/95 backdrop-blur-md border ${borderClass} text-white text-sm shadow-2xl transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i class="ph-fill ${iconClass} text-xl shrink-0"></i>
+                <span class="font-medium">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        /* ==========================================================================
+           3. MENU MOBILE & NAVIGATION ACTIVE
+           ========================================================================== */
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuIcon = document.getElementById('mobile-menu-icon');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            if (isHidden) {
+                mobileMenu.classList.remove('hidden');
+                mobileMenuIcon.classList.replace('ph-list', 'ph-x');
+            } else {
+                mobileMenu.classList.add('hidden');
+                mobileMenuIcon.classList.replace('ph-x', 'ph-list');
+            }
+        });
+
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                mobileMenuIcon.classList.replace('ph-x', 'ph-list');
+            });
+        });
+
+        /* ==========================================================================
+           4. LECTEUR VIDÉO BROADCAST SIMULÉ (CANVAS ANIMÉ + CONTRÔLES)
+           ========================================================================== */
+        const canvas = document.getElementById('broadcast-canvas');
+        const ctx = canvas.getContext('2d');
+        let isPlaying = true;
+        let isMuted = false;
+        let volume = 80;
+        let animFrameId;
+        let waveOffset = 0;
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function renderBroadcastSimulation() {
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Fond dégradé plateau TV
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, '#0B132B');
+            grad.addColorStop(0.5, '#1C2541');
+            grad.addColorStop(1, '#0B0D12');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Grille architecturale lumineuse en arrière-plan
+            ctx.strokeStyle = 'rgba(0, 102, 255, 0.14)';
+            ctx.lineWidth = 1;
+            const gridSize = 48;
+            for (let x = (waveOffset * 0.5) % gridSize; x < w; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
+            }
+            for (let y = 0; y < h; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            // Onde graphique "Globe / Signal TV" au centre
+            const centerX = w * 0.5;
+            const centerY = h * 0.44;
+            const radius = Math.min(w, h) * 0.22;
+
+            // Halo bleu
+            const radial = ctx.createRadialGradient(centerX, centerY, radius * 0.1, centerX, centerY, radius * 1.6);
+            radial.addColorStop(0, 'rgba(0, 102, 255, 0.35)');
+            radial.addColorStop(1, 'rgba(0, 102, 255, 0)');
+            ctx.fillStyle = radial;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * 1.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Anneaux orbitaux animés
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(centerX, centerY, radius * 1.25, radius * 0.42, Math.sin(waveOffset * 0.02) * 0.25, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * 0.72, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Texte central plateau
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `900 ${Math.max(16, Math.floor(w * 0.032))}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('AM GROUP TV', centerX, centerY - 4);
+
+            ctx.fillStyle = '#F59E0B';
+            ctx.font = `700 ${Math.max(10, Math.floor(w * 0.015))}px Inter, sans-serif`;
+            ctx.fillText('PLATEAU DIRECT • STUDIO A', centerX, centerY + Math.max(16, w * 0.022));
+
+            // Barres d'onde audio en temps réel
+            const barCount = 24;
+            const barWidth = 4;
+            const gap = 5;
+            const totalBarW = barCount * (barWidth + gap);
+            const startX = centerX - totalBarW / 2;
+            const baseY = centerY + radius * 0.95;
+
+            for (let i = 0; i < barCount; i++) {
+                const amp = isPlaying && !isMuted
+                    ? (Math.sin(waveOffset * 0.12 + i * 0.6) * 0.5 + 0.5) * 24 + 4
+                    : 4;
+                ctx.fillStyle = i % 3 === 0 ? '#F59E0B' : '#0066FF';
+                ctx.fillRect(startX + i * (barWidth + gap), baseY - amp / 2, barWidth, amp);
+            }
+
+            if (isPlaying) {
+                waveOffset += 1;
+                animFrameId = requestAnimationFrame(renderBroadcastSimulation);
+            }
+        }
+
+        function togglePlayPause() {
+            isPlaying = !isPlaying;
+            const icon = document.getElementById('icon-play-pause');
+            const overlay = document.getElementById('center-play-overlay');
+
+            if (isPlaying) {
+                icon.classList.replace('ph-play', 'ph-pause');
+                overlay.classList.add('hidden');
+                renderBroadcastSimulation();
+            } else {
+                icon.classList.replace('ph-pause', 'ph-play');
+                overlay.classList.remove('hidden');
+                cancelAnimationFrame(animFrameId);
+            }
+        }
+
+        function startLiveStream() {
+            if (!isPlaying) {
+                togglePlayPause();
+            }
+            showToast('Flux en direct AM GROUP TV activé (1080p HD)', 'success');
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('icon-volume');
+            const slider = document.getElementById('volume-slider');
+            if (isMuted || volume === 0) {
+                icon.className = 'ph-fill ph-speaker-slash text-xl text-brand-red';
+                slider.value = 0;
+            } else {
+                icon.className = 'ph-fill ph-speaker-high text-xl';
+                slider.value = volume;
+            }
+        }
+
+        function changeVolume(val) {
+            volume = Number(val);
+            isMuted = volume === 0;
+            const icon = document.getElementById('icon-volume');
+            if (isMuted) {
+                icon.className = 'ph-fill ph-speaker-slash text-xl text-brand-red';
+            } else if (volume < 50) {
+                icon.className = 'ph-fill ph-speaker-low text-xl';
+            } else {
+                icon.className = 'ph-fill ph-speaker-high text-xl';
+            }
+        }
+
+        function changeQuality(quality) {
+            document.getElementById('player-quality-badge').textContent = quality;
+            showToast(`Qualité vidéo réglée sur ${quality}`, 'info');
+        }
+
+        function toggleFullscreen() {
+            const container = document.getElementById('video-player-container');
+            if (!document.fullscreenElement) {
+                container.requestFullscreen().catch(() => {
+                    showToast('Mode plein écran non autorisé par le navigateur', 'info');
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function shareStream() {
+            const url = window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Lien du direct copié dans le presse-papiers !', 'success');
+        }
+
+        // Simulation du compteur de spectateurs & horloge GMT
+        setInterval(() => {
+            const countEl = document.getElementById('live-viewer-count');
+            const current = parseInt(countEl.textContent.replace(/\s/g, ''), 10);
+            const delta = Math.floor(Math.random() * 15) - 6;
+            const next = Math.max(4500, current + delta);
+            countEl.textContent = next.toLocaleString('fr-FR');
+
+            const now = new Date();
+            const hh = String(now.getUTCHours()).padStart(2, '0');
+            const mm = String(now.getUTCMinutes()).padStart(2, '0');
+            document.getElementById('live-clock').textContent = `${hh}:${mm} GMT`;
+        }, 4000);
+
+        /* ==========================================================================
+           5. CHAT EN DIRECT INTERACTIF
+           ========================================================================== */
+        function sendChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const chatBox = document.getElementById('chat-messages');
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const msgEl = document.createElement('div');
+            msgEl.className = 'flex items-start gap-2.5 bg-brand-blue/10 border border-brand-blue/30 rounded-xl p-2';
+            
+            // Échappement sécurisé du texte utilisateur
+            const safeText = document.createElement('p');
+            safeText.className = 'text-white text-xs mt-0.5 break-words';
+            safeText.textContent = text;
+
+            msgEl.innerHTML = `
+                <div class="w-7 h-7 rounded-full bg-brand-blue text-white font-bold text-xs flex items-center justify-center shrink-0">VOUS</div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-bold text-xs text-brand-blue">Téléspectateur</span>
+                        <span class="text-[10px] text-slate-400">${timeStr}</span>
+                    </div>
+                </div>
+            `;
+            msgEl.querySelector('div.flex-1').appendChild(safeText);
+
+            chatBox.appendChild(msgEl);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            input.value = '';
+        }
+
+        /* ==========================================================================
+           6. SECTION EMISSIONS & MODALE REPLAY
+           ========================================================================== */
+        function renderEmissions(category = 'all') {
+            const grid = document.getElementById('emissions-grid');
+            const filtered = category === 'all' 
+                ? emissionsData 
+                : emissionsData.filter(item => item.category === category);
+
+            grid.innerHTML = filtered.map(item => `
+                <article onclick="openReplayModal(${item.id})" class="bg-brand-surface border border-brand-border rounded-2xl overflow-hidden group cursor-pointer hover:border-brand-blue/70 hover:-translate-y-1 transition-all duration-300 shadow-lg flex flex-col">
+                    <div class="relative aspect-video overflow-hidden bg-brand-card">
+                        <img src="${item.image}" 
+                             onerror="this.src='https://placehold.co/800x450/1C222E/FFFFFF?text=${encodeURIComponent(item.title)}'"
+                             alt="${item.title}" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
+                        
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-brand-dark/85 backdrop-blur-md text-brand-amber font-bold text-xs border border-white/10">
+                            ${item.category}
+                        </span>
+                        <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded bg-black/80 text-white font-semibold text-xs">
+                            ${item.duration}
+                        </span>
+
+                        <!-- Bouton Play au survol -->
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div class="w-12 h-12 rounded-full bg-brand-blue text-white flex items-center justify-center shadow-xl">
+                                <i class="ph-fill ph-play text-xl ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400 mb-1">${item.date}</div>
+                            <h3 class="text-lg font-bold text-white group-hover:text-brand-blue transition-colors">${item.title}</h3>
+                            <p class="text-sm text-slate-400 mt-2 line-clamp-2">${item.desc}</p>
+                        </div>
+                        <div class="pt-4 mt-4 border-t border-brand-border/70 flex items-center justify-between text-xs">
+                            <span class="text-slate-300 font-medium">Par ${item.host}</span>
+                            <span class="text-brand-blue font-bold flex items-center gap-1">
+                                Replay <i class="ph-bold ph-arrow-right"></i>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function filterEmissions(category, btnEl) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-blue', 'text-white');
+                btn.classList.add('bg-brand-surface', 'text-slate-300', 'border', 'border-brand-border');
+            });
+            btnEl.classList.remove('bg-brand-surface', 'text-slate-300', 'border', 'border-brand-border');
+            btnEl.classList.add('bg-brand-blue', 'text-white');
+
+            renderEmissions(category);
+        }
+
+        function openReplayModal(id) {
+            const item = emissionsData.find(e => e.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-category').textContent = item.category;
+            document.getElementById('modal-duration').textContent = item.duration;
+            document.getElementById('modal-image').src = item.image;
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-host').textContent = `Présenté par ${item.host} • ${item.date}`;
+            document.getElementById('modal-desc').textContent = item.desc;
+
+            document.getElementById('replay-modal').classList.remove('hidden');
+        }
+
+        function closeReplayModal() {
+            document.getElementById('replay-modal').classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           7. SECTION PROGRAMMES (ONGLETS JOURS + RAPPELS)
+           ========================================================================== */
+        function renderDayTabs() {
+            const container = document.getElementById('day-tabs');
+            const days = Object.keys(weeklyPrograms);
+
+            container.innerHTML = days.map(day => {
+                const isSelected = day === selectedDay;
+                const activeClasses = isSelected
+                    ? 'bg-brand-blue text-white shadow-lg shadow-brand-blue/25 border-brand-blue'
+                    : 'bg-brand-card text-slate-300 hover:text-white border-brand-border';
+
+                return `
+                    <button onclick="selectProgramDay('${day}')" class="px-5 py-2.5 rounded-xl text-sm font-bold border transition-all shrink-0 ${activeClasses}">
+                        ${day}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectProgramDay(day) {
+            selectedDay = day;
+            renderDayTabs();
+            renderScheduleList();
+        }
+
+        function renderScheduleList() {
+            const listContainer = document.getElementById('schedule-list');
+            const programs = weeklyPrograms[selectedDay] || [];
+
+            listContainer.innerHTML = programs.map((prog, index) => {
+                const reminderKey = `${selectedDay}-${index}`;
+                const isReminded = remindersSet.has(reminderKey);
+
+                let statusBadge = '';
+                if (prog.status === 'En cours') {
+                    statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-red/20 text-brand-red border border-brand-red/40 text-xs font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-brand-red animate-ping"></span>En cours</span>`;
+                } else if (prog.status === 'À venir') {
+                    statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-md bg-brand-amber/15 text-brand-amber border border-brand-amber/30 text-xs font-bold">À venir</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-md bg-slate-800 text-slate-400 text-xs font-semibold">Diffusé</span>`;
+                }
+
+                return `
+                    <div class="bg-brand-card border ${prog.status === 'En cours' ? 'border-brand-blue' : 'border-brand-border'} rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all hover:border-slate-600">
+                        <div class="flex items-start sm:items-center gap-4">
+                            <div class="px-3.5 py-2 rounded-xl bg-brand-dark border border-brand-border text-center shrink-0">
+                                <span class="text-base sm:text-lg font-black text-white">${prog.time}</span>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">${prog.category}</span>
+                                    ${statusBadge}
+                                </div>
+                                <h4 class="text-base sm:text-lg font-bold text-white">${prog.title}</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">Animation : ${prog.host}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 shrink-0">
+                            ${prog.status === 'En cours' 
+                                ? `<a href="#direct" onclick="startLiveStream()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-red hover:bg-red-600 text-white text-xs font-bold transition-colors"><i class="ph-fill ph-play"></i> Regarder</a>`
+                                : `<button onclick="toggleReminder('${reminderKey}', '${prog.title.replace(/'/g, "\\'")}', '${prog.time}')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl ${isReminded ? 'bg-emerald-600/20 text-emerald-400 border border-emerald-500/40' : 'bg-brand-surface hover:bg-brand-border text-slate-200 border border-brand-border'} text-xs font-bold transition-colors">
+                                    <i class="ph-fill ${isReminded ? 'ph-check' : 'ph-bell'}"></i>
+                                    <span>${isReminded ? 'Rappel activé' : 'Me rappeler'}</span>
+                                   </button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleReminder(key, title, time) {
+            if (remindersSet.has(key)) {
+                remindersSet.delete(key);
+                showToast(`Rappel annulé pour "${title}"`, 'info');
+            } else {
+                remindersSet.add(key);
+                showToast(`Rappel programmé : "${title}" (${selectedDay} à ${time})`, 'amber');
+            }
+            renderScheduleList();
+        }
+
+        /* ==========================================================================
+           8. NEWSLETTER & INITIALISATION AU CHARGEMENT
+           ========================================================================== */
+        function subscribeNewsletter(event) {
+            event.preventDefault();
+            const input = document.getElementById('newsletter-email');
+            if (input.value.trim()) {
+                showToast('Merci ! Vous êtes inscrit à la newsletter AM GROUP TV.', 'success');
+                input.value = '';
+            }
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            renderBroadcastSimulation();
+            renderEmissions('all');
+            renderDayTabs();
+            renderScheduleList();
+        };
+    </script>
+</body>
+</html>
