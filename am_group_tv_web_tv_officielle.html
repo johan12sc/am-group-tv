@@ -26,8 +26,8 @@
                             surface: '#151922',
                             card: '#1C222E',
                             border: '#283040',
-                            blue: '#0066FF',
-                            blueHover: '#0052CC',
+                            blue: '#DC2626',
+                            blueHover: '#B91C1C',
                             amber: '#F59E0B',
                             red: '#EF4444'
                         }
@@ -61,7 +61,7 @@
                 
                 <!-- Logo AM GROUP TV -->
                 <a href="#acceuil" class="flex items-center gap-3 group focus:outline-none">
-                    <div class="relative flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-brand-blue to-blue-800 shadow-lg shadow-brand-blue/30 group-hover:scale-105 transition-transform">
+                    <div class="relative flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-brand-blue to-red-800 shadow-lg shadow-brand-blue/30 group-hover:scale-105 transition-transform">
                         <i class="ph-fill ph-television-simple text-white text-2xl"></i>
                         <span class="absolute -top-1 -right-1 flex h-3 w-3">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-amber opacity-75"></span>
@@ -150,7 +150,7 @@
                     </div>
 
                     <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12]">
-                        AM GROUP TV : <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-blue via-blue-400 to-brand-amber">L'information, la culture et le divertissement</span> en continu
+                        AM GROUP TV : <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-blue via-red-400 to-brand-amber">L'information, la culture et le divertissement</span> en continu
                     </h1>
 
                     <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
@@ -392,7 +392,7 @@
                         </div>
                         <!-- Messages pré-remplis -->
                         <div class="flex items-start gap-2.5">
-                            <div class="w-7 h-7 rounded-full bg-blue-600/30 border border-blue-500/40 text-blue-300 font-bold text-xs flex items-center justify-center shrink-0">AK</div>
+                            <div class="w-7 h-7 rounded-full bg-red-600/30 border border-red-500/40 text-red-300 font-bold text-xs flex items-center justify-center shrink-0">AK</div>
                             <div>
                                 <div class="flex items-baseline gap-2">
                                     <span class="font-bold text-xs text-slate-200">Awa Koné</span>
@@ -990,14 +990,14 @@
 
             // Fond dégradé plateau TV
             const grad = ctx.createLinearGradient(0, 0, w, h);
-            grad.addColorStop(0, '#0B132B');
-            grad.addColorStop(0.5, '#1C2541');
+            grad.addColorStop(0, '#2B0B0F');
+            grad.addColorStop(0.5, '#41161C');
             grad.addColorStop(1, '#0B0D12');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, w, h);
 
             // Grille architecturale lumineuse en arrière-plan
-            ctx.strokeStyle = 'rgba(0, 102, 255, 0.14)';
+            ctx.strokeStyle = 'rgba(220, 38, 38, 0.14)';
             ctx.lineWidth = 1;
             const gridSize = 48;
             for (let x = (waveOffset * 0.5) % gridSize; x < w; x += gridSize) {
@@ -1020,8 +1020,8 @@
 
             // Halo bleu
             const radial = ctx.createRadialGradient(centerX, centerY, radius * 0.1, centerX, centerY, radius * 1.6);
-            radial.addColorStop(0, 'rgba(0, 102, 255, 0.35)');
-            radial.addColorStop(1, 'rgba(0, 102, 255, 0)');
+            radial.addColorStop(0, 'rgba(220, 38, 38, 0.35)');
+            radial.addColorStop(1, 'rgba(220, 38, 38, 0)');
             ctx.fillStyle = radial;
             ctx.beginPath();
             ctx.arc(centerX, centerY, radius * 1.6, 0, Math.PI * 2);
@@ -1034,7 +1034,7 @@
             ctx.ellipse(centerX, centerY, radius * 1.25, radius * 0.42, Math.sin(waveOffset * 0.02) * 0.25, 0, Math.PI * 2);
             ctx.stroke();
 
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+            ctx.strokeStyle = 'rgba(248, 113, 113, 0.75)';
             ctx.lineWidth = 2.5;
             ctx.beginPath();
             ctx.arc(centerX, centerY, radius * 0.72, 0, Math.PI * 2);
@@ -1062,7 +1062,7 @@
                 const amp = isPlaying && !isMuted
                     ? (Math.sin(waveOffset * 0.12 + i * 0.6) * 0.5 + 0.5) * 24 + 4
                     : 4;
-                ctx.fillStyle = i % 3 === 0 ? '#F59E0B' : '#0066FF';
+                ctx.fillStyle = i % 3 === 0 ? '#F59E0B' : '#DC2626';
                 ctx.fillRect(startX + i * (barWidth + gap), baseY - amp / 2, barWidth, amp);
             }
 
