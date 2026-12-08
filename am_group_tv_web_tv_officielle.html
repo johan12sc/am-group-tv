@@ -61,9 +61,9 @@
             <div class="flex items-center justify-between h-20">
                 
                 <!-- Logo AM GROUP TV -->
-                <a href="#acceuil" class="flex items-center gap-3 group focus:outline-none">
-                    <div class="relative flex items-center justify-center w-16 h-16 rounded-full shadow-lg shadow-black/40 group-hover:scale-105 transition-transform">
-                        <img src="assets/logo-amgroup-tv.jpg" alt="Logo AMGROUP TV" class="w-16 h-16 rounded-full object-cover ring-1 ring-white/10">
+                <a href="#acceuil" class="flex items-center gap-2 sm:gap-3 min-w-0 group focus:outline-none">
+                    <div class="relative shrink-0 flex items-center justify-center w-14 h-14 sm:w-[68px] sm:h-[68px] rounded-full shadow-[0_0_18px_rgba(255,255,255,0.18)] group-hover:scale-105 transition-transform">
+                        <img src="assets/logo-amgroup-tv.jpg" alt="Logo AMGROUP TV" class="w-full h-full rounded-full object-cover ring-2 ring-white/25">
                         <span class="absolute -top-1 -right-1 flex h-3 w-3">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-amber opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-3 w-3 bg-brand-amber"></span>
@@ -71,10 +71,10 @@
                     </div>
                     <div class="flex flex-col">
                         <div class="flex items-center gap-1.5">
-                            <span class="font-black text-xl tracking-tight text-brand-blue">AM GROUP</span>
+                            <span class="font-black text-base sm:text-xl tracking-tight text-brand-blue whitespace-nowrap">AM GROUP</span>
                             <span class="px-1.5 py-0.5 text-xs font-extrabold bg-brand-blue text-white rounded">TV</span>
                         </div>
-                        <span class="text-[11px] uppercase tracking-widest text-slate-400 font-medium">Web TV & Média</span>
+                        <span class="hidden sm:block text-[11px] uppercase tracking-widest text-slate-400 font-medium">Web TV & Média</span>
                     </div>
                 </a>
 
@@ -98,17 +98,17 @@
                 </nav>
 
                 <!-- Bouton d'action "Regarder en Direct" + Menu Mobile -->
-                <div class="flex items-center gap-3">
-                    <a href="#direct" onclick="startLiveStream()" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-brand-red hover:bg-red-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-brand-red/30 transition-all hover:scale-105 active:scale-95">
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <a href="#direct" onclick="startLiveStream()" class="inline-flex items-center gap-2 sm:gap-2.5 px-3 sm:px-4 py-2 sm:py-2.5 whitespace-nowrap rounded-xl bg-brand-red hover:bg-red-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-brand-red/30 transition-all hover:scale-105 active:scale-95">
                         <span class="relative flex h-2.5 w-2.5">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
                             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
                         </span>
-                        <span>Regarder en Direct</span>
+                        <span class="sm:hidden">Direct</span><span class="hidden sm:inline">Regarder en Direct</span>
                     </a>
 
                     <!-- Bouton Burger Mobile -->
-                    <button id="mobile-menu-btn" type="button" class="lg:hidden p-2.5 rounded-xl bg-brand-surface border border-brand-border text-slate-200 hover:text-white focus:outline-none" aria-label="Ouvrir le menu">
+                    <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 sm:p-2.5 rounded-xl bg-brand-surface border border-brand-border text-slate-200 hover:text-white focus:outline-none" aria-label="Ouvrir le menu">
                         <i id="mobile-menu-icon" class="ph ph-list text-2xl"></i>
                     </button>
                 </div>
